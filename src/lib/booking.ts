@@ -33,6 +33,7 @@ export const bookingSchema = z.object({
   passengers: z.coerce.number().int("Enter a whole number.").min(1, "At least one passenger is required.").max(500),
   vehicleType: z.enum(vehicleTypes, { error: "Choose a vehicle type." }),
   tripType: z.enum(tripTypes, { error: "Choose a trip type." }),
+  website: z.string().trim().max(120).optional().default(""),
 });
 
 export type BookingEnquiry = z.infer<typeof bookingSchema>;
@@ -46,6 +47,7 @@ export const contactSchema = z.object({
     .max(254, "Email address is too long.")
     .refine((value) => value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), "Enter a valid email address."),
   message: z.string().trim().min(5, "Write a short message.").max(1000, "Message is too long."),
+  website: z.string().trim().max(120).optional().default(""),
 });
 
 export type ContactEnquiry = z.infer<typeof contactSchema>;

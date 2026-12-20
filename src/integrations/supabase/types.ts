@@ -14,7 +14,58 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      travel_enquiries: {
+        Row: {
+          created_at: string
+          drop_location: string | null
+          email: string | null
+          enquiry_type: string
+          id: string
+          message: string | null
+          name: string
+          passengers: number | null
+          phone: string
+          pickup_location: string | null
+          pickup_time: string | null
+          travel_date: string | null
+          trip_type: string | null
+          vehicle_type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          drop_location?: string | null
+          email?: string | null
+          enquiry_type: string
+          id?: string
+          message?: string | null
+          name: string
+          passengers?: number | null
+          phone: string
+          pickup_location?: string | null
+          pickup_time?: string | null
+          travel_date?: string | null
+          trip_type?: string | null
+          vehicle_type?: string | null
+        }
+        Update: {
+          created_at?: string
+          drop_location?: string | null
+          email?: string | null
+          enquiry_type?: string
+          id?: string
+          message?: string | null
+          name?: string
+          passengers?: number | null
+          phone?: string
+          pickup_location?: string | null
+          pickup_time?: string | null
+          travel_date?: string | null
+          trip_type?: string | null
+          vehicle_type?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
