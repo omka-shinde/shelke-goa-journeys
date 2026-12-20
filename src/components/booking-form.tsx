@@ -50,7 +50,7 @@ function WhatsAppChoices({ message }: { message: string }) {
   );
 }
 
-function FieldError({ id, message }: { id: string; message?: string }) {
+function FieldError({ id, message }: { id: string; message: string | undefined }) {
   return message ? (
     <span className="field-error" id={id}>
       {message}
@@ -98,58 +98,58 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
       <form className="enquiry-form booking-form" noValidate onSubmit={handleSubmit}>
         <label className="form-field form-field--wide" htmlFor="pickupLocation">
           <span>Pickup location</span>
-          <input id="pickupLocation" name="pickupLocation" placeholder="Airport, hotel or address" autoComplete="street-address" aria-invalid={Boolean(errors.pickupLocation)} aria-describedby={errors.pickupLocation ? "pickupLocation-error" : undefined} />
-          <FieldError id="pickupLocation-error" message={errors.pickupLocation} />
+          <input id="pickupLocation" name="pickupLocation" placeholder="Airport, hotel or address" autoComplete="street-address" aria-invalid={Boolean(errors["pickupLocation"])} aria-describedby={errors["pickupLocation"] ? "pickupLocation-error" : undefined} />
+          <FieldError id="pickupLocation-error" message={errors["pickupLocation"]} />
         </label>
         <label className="form-field form-field--wide" htmlFor="dropLocation">
           <span>Drop location</span>
-          <input id="dropLocation" name="dropLocation" placeholder="Where would you like to go?" aria-invalid={Boolean(errors.dropLocation)} aria-describedby={errors.dropLocation ? "dropLocation-error" : undefined} />
-          <FieldError id="dropLocation-error" message={errors.dropLocation} />
+          <input id="dropLocation" name="dropLocation" placeholder="Where would you like to go?" aria-invalid={Boolean(errors["dropLocation"])} aria-describedby={errors["dropLocation"] ? "dropLocation-error" : undefined} />
+          <FieldError id="dropLocation-error" message={errors["dropLocation"]} />
         </label>
         <label className="form-field" htmlFor="travelDate">
           <span>Travel date</span>
-          <input id="travelDate" name="travelDate" type="date" aria-invalid={Boolean(errors.travelDate)} aria-describedby={errors.travelDate ? "travelDate-error" : undefined} />
-          <FieldError id="travelDate-error" message={errors.travelDate} />
+          <input id="travelDate" name="travelDate" type="date" aria-invalid={Boolean(errors["travelDate"])} aria-describedby={errors["travelDate"] ? "travelDate-error" : undefined} />
+          <FieldError id="travelDate-error" message={errors["travelDate"]} />
         </label>
         <label className="form-field" htmlFor="travelTime">
           <span>Pickup time</span>
-          <input id="travelTime" name="travelTime" type="time" aria-invalid={Boolean(errors.travelTime)} aria-describedby={errors.travelTime ? "travelTime-error" : undefined} />
-          <FieldError id="travelTime-error" message={errors.travelTime} />
+          <input id="travelTime" name="travelTime" type="time" aria-invalid={Boolean(errors["travelTime"])} aria-describedby={errors["travelTime"] ? "travelTime-error" : undefined} />
+          <FieldError id="travelTime-error" message={errors["travelTime"]} />
         </label>
         <label className="form-field" htmlFor="passengers">
           <span>Passengers</span>
-          <input id="passengers" name="passengers" type="number" min="1" max="500" inputMode="numeric" placeholder="1" aria-invalid={Boolean(errors.passengers)} aria-describedby={errors.passengers ? "passengers-error" : undefined} />
-          <FieldError id="passengers-error" message={errors.passengers} />
+          <input id="passengers" name="passengers" type="number" min="1" max="500" inputMode="numeric" placeholder="1" aria-invalid={Boolean(errors["passengers"])} aria-describedby={errors["passengers"] ? "passengers-error" : undefined} />
+          <FieldError id="passengers-error" message={errors["passengers"]} />
         </label>
         <label className="form-field" htmlFor="vehicleType">
           <span>Vehicle type</span>
-          <select id="vehicleType" name="vehicleType" defaultValue="" aria-invalid={Boolean(errors.vehicleType)} aria-describedby={errors.vehicleType ? "vehicleType-error" : undefined}>
+          <select id="vehicleType" name="vehicleType" defaultValue="" aria-invalid={Boolean(errors["vehicleType"])} aria-describedby={errors["vehicleType"] ? "vehicleType-error" : undefined}>
             <option value="" disabled>Choose a vehicle</option>
             {vehicleTypes.map((vehicle) => <option key={vehicle} value={vehicle}>{vehicle}</option>)}
           </select>
-          <FieldError id="vehicleType-error" message={errors.vehicleType} />
+          <FieldError id="vehicleType-error" message={errors["vehicleType"]} />
         </label>
         <fieldset className="form-field form-field--wide trip-type-field">
           <legend>Trip type</legend>
           <div className="choice-row">
             {tripTypes.map((tripType) => (
               <label className="choice-pill" key={tripType}>
-                <input type="radio" name="tripType" value={tripType} aria-invalid={Boolean(errors.tripType)} />
+                <input type="radio" name="tripType" value={tripType} />
                 <span>{tripType}</span>
               </label>
             ))}
           </div>
-          <FieldError id="tripType-error" message={errors.tripType} />
+          <FieldError id="tripType-error" message={errors["tripType"]} />
         </fieldset>
         <label className="form-field" htmlFor="name">
           <span>Your name</span>
-          <input id="name" name="name" autoComplete="name" maxLength={100} placeholder="Full name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
-          <FieldError id="name-error" message={errors.name} />
+          <input id="name" name="name" autoComplete="name" maxLength={100} placeholder="Full name" aria-invalid={Boolean(errors["name"])} aria-describedby={errors["name"] ? "name-error" : undefined} />
+          <FieldError id="name-error" message={errors["name"]} />
         </label>
         <label className="form-field" htmlFor="phone">
           <span>Phone number</span>
-          <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={20} placeholder="+91 98765 43210" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} />
-          <FieldError id="phone-error" message={errors.phone} />
+          <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={20} placeholder="+91 98765 43210" aria-invalid={Boolean(errors["phone"])} aria-describedby={errors["phone"] ? "phone-error" : undefined} />
+          <FieldError id="phone-error" message={errors["phone"]} />
         </label>
         <button className="button button--gold booking-submit" type="submit">
           Get booking quote <ArrowUpRight aria-hidden="true" size={17} />
@@ -200,23 +200,23 @@ export function ContactForm() {
         </div>
         <label className="form-field" htmlFor="contactName">
           <span>Name</span>
-          <input id="contactName" name="contactName" autoComplete="name" maxLength={100} placeholder="Your name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contactName-error" : undefined} />
-          <FieldError id="contactName-error" message={errors.name} />
+          <input id="contactName" name="contactName" autoComplete="name" maxLength={100} placeholder="Your name" aria-invalid={Boolean(errors["name"])} aria-describedby={errors["name"] ? "contactName-error" : undefined} />
+          <FieldError id="contactName-error" message={errors["name"]} />
         </label>
         <label className="form-field" htmlFor="contactPhone">
           <span>Phone</span>
-          <input id="contactPhone" name="contactPhone" type="tel" autoComplete="tel" maxLength={20} placeholder="+91 98765 43210" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "contactPhone-error" : undefined} />
-          <FieldError id="contactPhone-error" message={errors.phone} />
+          <input id="contactPhone" name="contactPhone" type="tel" autoComplete="tel" maxLength={20} placeholder="+91 98765 43210" aria-invalid={Boolean(errors["phone"])} aria-describedby={errors["phone"] ? "contactPhone-error" : undefined} />
+          <FieldError id="contactPhone-error" message={errors["phone"]} />
         </label>
         <label className="form-field form-field--wide" htmlFor="email">
           <span>Email <small>(optional)</small></span>
-          <input id="email" name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />
-          <FieldError id="email-error" message={errors.email} />
+          <input id="email" name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" aria-invalid={Boolean(errors["email"])} aria-describedby={errors["email"] ? "email-error" : undefined} />
+          <FieldError id="email-error" message={errors["email"]} />
         </label>
         <label className="form-field form-field--wide" htmlFor="message">
           <span>Message</span>
-          <textarea id="message" name="message" rows={5} maxLength={1000} placeholder="Tell us about your trip or question" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} />
-          <FieldError id="message-error" message={errors.message} />
+          <textarea id="message" name="message" rows={5} maxLength={1000} placeholder="Tell us about your trip or question" aria-invalid={Boolean(errors["message"])} aria-describedby={errors["message"] ? "message-error" : undefined} />
+          <FieldError id="message-error" message={errors["message"]} />
         </label>
         <button className="button button--gold booking-submit" type="submit">
           Continue to WhatsApp <ArrowUpRight aria-hidden="true" size={17} />

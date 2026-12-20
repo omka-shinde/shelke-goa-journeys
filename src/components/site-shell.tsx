@@ -110,7 +110,7 @@ function SiteFooter() {
         </div>
       </div>
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} Shelke Tours &amp; Travels</span>
+        <span>© Shelke Tours &amp; Travels</span>
         <span>Goa, India <span aria-hidden="true">·</span> Travel with care</span>
       </div>
     </footer>
