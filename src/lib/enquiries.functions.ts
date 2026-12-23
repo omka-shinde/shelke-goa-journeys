@@ -19,7 +19,8 @@ export const saveTravelEnquiry = createServerFn({ method: "POST" })
       return { ok: false as const, message: "Enquiries are temporarily unavailable. Please contact us on WhatsApp." };
     }
 
-    const { website: honeypot, ...details } = data.details;
+    const honeypot = data.details.website;
+    const details = data.details;
     const id = crypto.randomUUID();
     const supabase = createClient<Database>(url, key, {
       auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
@@ -28,31 +29,28 @@ export const saveTravelEnquiry = createServerFn({ method: "POST" })
     const phoneDigits = details.phone.replace(/\D/g, "");
     const phone = phoneDigits.startsWith("91") ? phoneDigits : `91${phoneDigits}`;
 
-    const row =
-      data.type === "booking"
-        ? {
-            id,
-            enquiry_type: "booking" as const,
-            name: details.name,
-            phone,
-            pickup_location: details.pickupLocation,
-            drop_location: details.dropLocation,
-            travel_date: details.travelDate,
-            pickup_time: details.travelTime,
-            passengers: details.passengers,
-            vehicle_type: details.vehicleType,
-            trip_type: details.tripType,
-          }
-        : {
-            id,
-            enquiry_type: "contact" as const,
-            name: details.name,
-            phone,
-            email: details.email || null,
-            message: details.message,
-          };
-
-    const { error } = await supabase.from("travel_enquiries").insert(row);
+    const { error } = data.type === "booking"
+      ? await supabase.from("travel_enquiries").insert({
+          id,
+          enquiry_type: "booking",
+          name: details.name,
+          phone,
+          pickup_location: details.pickupLocation,
+          drop_location: details.dropLocation,
+          travel_date: details.travelDate,
+          pickup_time: details.travelTime,
+          passengers: details.passengers,
+          vehicle_type: details.vehicleType,
+          trip_type: details.tripType,
+        })
+      : await supabase.from("travel_enquiries").insert({
+          id,
+          enquiry_type: "contact",
+          name: details.name,
+          phone,
+          email: details.email || null,
+          message: details.message,
+        });
     if (error) {
       console.error("Travel enquiry could not be saved.");
       return { ok: false as const, message: "We couldn't save your enquiry. Please contact us on WhatsApp." };
@@ -65,7 +63,7 @@ export const saveTravelEnquiry = createServerFn({ method: "POST" })
         ? `A booking quote enquiry was received.\n\nName: ${details.name}\nPhone: ${phone}\nPickup: ${details.pickupLocation}\nDrop: ${details.dropLocation}\nDate: ${details.travelDate}\nTime: ${details.travelTime}\nPassengers: ${details.passengers}\nVehicle: ${details.vehicleType}\nTrip type: ${details.tripType}\n\nThis is an enquiry only; no booking is confirmed.`
         : `A contact enquiry was received.\n\nName: ${details.name}\nPhone: ${phone}\nEmail: ${details.email || "Not provided"}\n\nMessage: ${details.message}`;
 
-    await notifyOwner(
+    const notification = await notifyOwner(
       {
         subject: data.type === "booking" ? "New Shelke Tours booking enquiry" : "New Shelke Tours contact enquiry",
         text: summary,
@@ -75,6 +73,10 @@ export const saveTravelEnquiry = createServerFn({ method: "POST" })
         idempotencyKey: `travel-enquiry-${id}`,
       },
     );
+
+    if (!notification.sent) {
+      return { ok: true as const, submissionId: id, notice: "Your enquiry was saved, but the owner email was not sent." };
+    }
 
     return { ok: true as const, submissionId: id };
   });

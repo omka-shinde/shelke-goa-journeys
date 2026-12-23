@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   bookingSchema,
   buildBookingMessage,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/booking";
 import type { ContactEnquiry } from "@/lib/booking";
 import type { ZodError } from "zod";
+import { saveTravelEnquiry } from "@/lib/enquiries.functions";
 
 type FieldErrors = Record<string, string>;
 
@@ -61,10 +63,14 @@ function FieldError({ id, message }: { id: string; message: string | undefined }
 export function BookingForm({ compact = false }: { compact?: boolean }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [readyMessage, setReadyMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const saveEnquiry = useServerFn(saveTravelEnquiry);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setReadyMessage(null);
+    setNotice(null);
     const formData = new FormData(event.currentTarget);
     const result = bookingSchema.safeParse({
       name: readFormValue(formData, "name"),
@@ -85,6 +91,16 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
 
     setErrors({});
     setReadyMessage(buildBookingMessage(result.data));
+    setSaving(true);
+    try {
+      const saved = await saveEnquiry({ data: { type: "booking", details: result.data } });
+      if (!saved.ok) setNotice(saved.message);
+      else if ("notice" in saved) setNotice(saved.notice);
+    } catch {
+      setNotice("We couldn't save your enquiry. You can still send it through WhatsApp below.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -151,8 +167,11 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
           <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={20} placeholder="+91 98765 43210" aria-invalid={Boolean(errors["phone"])} aria-describedby={errors["phone"] ? "phone-error" : undefined} />
           <FieldError id="phone-error" message={errors["phone"]} />
         </label>
-        <button className="button button--gold booking-submit" type="submit">
-          Get booking quote <ArrowUpRight aria-hidden="true" size={17} />
+        <label className="form-field form-field--trap" htmlFor="bookingWebsite" aria-hidden="true" tabIndex={-1}>
+          <span>Leave this field empty</span><input id="bookingWebsite" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+        <button className="button button--gold booking-submit" type="submit" disabled={saving}>
+          {saving ? "Saving enquiry…" : "Get booking quote"} <ArrowUpRight aria-hidden="true" size={17} />
         </button>
       </form>
 
@@ -163,6 +182,7 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
           <WhatsAppChoices message={readyMessage} />
         </div>
       ) : null}
+      {notice ? <p className="form-notice" role="status">{notice}</p> : null}
     </section>
   );
 }
@@ -170,10 +190,14 @@ export function BookingForm({ compact = false }: { compact?: boolean }) {
 export function ContactForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [readyMessage, setReadyMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const saveEnquiry = useServerFn(saveTravelEnquiry);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setReadyMessage(null);
+    setNotice(null);
     const formData = new FormData(event.currentTarget);
     const result = contactSchema.safeParse({
       name: readFormValue(formData, "contactName"),
@@ -188,6 +212,16 @@ export function ContactForm() {
     setErrors({});
     const enquiry: ContactEnquiry = result.data;
     setReadyMessage(buildContactMessage(enquiry));
+    setSaving(true);
+    try {
+      const saved = await saveEnquiry({ data: { type: "contact", details: enquiry } });
+      if (!saved.ok) setNotice(saved.message);
+      else if ("notice" in saved) setNotice(saved.notice);
+    } catch {
+      setNotice("We couldn't save your enquiry. You can still send it through WhatsApp below.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -218,8 +252,11 @@ export function ContactForm() {
           <textarea id="message" name="message" rows={5} maxLength={1000} placeholder="Tell us about your trip or question" aria-invalid={Boolean(errors["message"])} aria-describedby={errors["message"] ? "message-error" : undefined} />
           <FieldError id="message-error" message={errors["message"]} />
         </label>
-        <button className="button button--gold booking-submit" type="submit">
-          Continue to WhatsApp <ArrowUpRight aria-hidden="true" size={17} />
+        <label className="form-field form-field--trap" htmlFor="contactWebsite" aria-hidden="true" tabIndex={-1}>
+          <span>Leave this field empty</span><input id="contactWebsite" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+        <button className="button button--gold booking-submit" type="submit" disabled={saving}>
+          {saving ? "Saving enquiry…" : "Continue to WhatsApp"} <ArrowUpRight aria-hidden="true" size={17} />
         </button>
       </form>
       {readyMessage ? (
@@ -229,6 +266,7 @@ export function ContactForm() {
           <WhatsAppChoices message={readyMessage} />
         </div>
       ) : null}
+      {notice ? <p className="form-notice" role="status">{notice}</p> : null}
     </div>
   );
 }
